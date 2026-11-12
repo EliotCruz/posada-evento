@@ -18,8 +18,8 @@ export default function Sorteo({ store }: { store: Store }) {
     e.preventDefault();
     const n = Number(num);
     const r = regs.find((x) => x.numero === n);
-    if (!r) { setActual(null); setMsg(`El número ${num} no tiene un registro (nadie lo ha tomado).`); return; }
-    setMsg(gans.some((g) => g.numero === n) ? 'Ese número ya había ganado antes.' : '');
+    if (!r) { setActual(null); setMsg(`El boleto ${num} no tiene un registro (aún no se ha entregado).`); return; }
+    setMsg(gans.some((g) => g.numero === n) ? 'Ese boleto ya había ganado antes.' : '');
     setActual(r);
     await store.marcarGanador(r);
     setNum('');
@@ -28,7 +28,7 @@ export default function Sorteo({ store }: { store: Store }) {
   return (
     <section class="space-y-6">
       <form class="flex gap-2" onSubmit={buscar}>
-        <input class="w-full max-w-xs rounded border px-4 py-3 text-2xl" inputMode="numeric" placeholder="Número ganador" value={num} onInput={(e) => setNum((e.target as HTMLInputElement).value)} autofocus />
+        <input class="w-full max-w-xs rounded border px-4 py-3 text-2xl" inputMode="numeric" placeholder="Boleto ganador" value={num} onInput={(e) => setNum((e.target as HTMLInputElement).value)} autofocus />
         <button class="rounded bg-brand-600 px-5 py-3 text-lg font-semibold text-white">Mostrar</button>
         <button type="button" class="rounded px-3 py-3 ring-1 ring-slate-300" onClick={() => document.documentElement.requestFullscreen?.()}>Pantalla completa</button>
       </form>
@@ -36,7 +36,7 @@ export default function Sorteo({ store }: { store: Store }) {
 
       {actual && (
         <div class="rounded-3xl bg-white p-10 text-center shadow-xl ring-2 ring-brand-300">
-          <p class="text-2xl text-slate-500">Número ganador</p>
+          <p class="text-2xl text-slate-500">Boleto ganador</p>
           <p class="text-9xl font-extrabold text-brand-600">{actual.numero}</p>
           <p class="mt-4 text-5xl font-bold">{actual.nombre}</p>
           <p class="mt-6 text-xl uppercase tracking-wide text-slate-500">Código de verificación</p>

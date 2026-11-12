@@ -73,7 +73,7 @@ export default function RegistroForm() {
           </div>
           <div class="p-6">
             <p class="text-lg font-semibold">{listo.nombre}</p>
-            <p class="mt-5 text-sm uppercase tracking-wide text-slate-500">Tu número de sorteo</p>
+            <p class="mt-5 text-sm uppercase tracking-wide text-slate-500">Tu boleto de participación</p>
             <p class="mx-auto mt-1 inline-block rounded-xl bg-brand-600 px-8 py-2 text-7xl font-extrabold text-brand-300">{listo.numero}</p>
             <p class="mt-5 text-sm uppercase tracking-wide text-slate-500">Código de verificación</p>
             <p class="font-mono text-3xl font-bold tracking-widest">{listo.codigo}</p>

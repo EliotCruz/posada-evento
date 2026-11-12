@@ -35,7 +35,7 @@ export default function Panel({ store }: { store: Store }) {
   }
 
   async function borrar(r: Registro) {
-    if (confirm(`¿Eliminar el registro de ${r.nombre}? El número ${r.numero} quedará libre.`)) await store.eliminarRegistro(r);
+    if (confirm(`¿Eliminar el registro de ${r.nombre}? El boleto ${r.numero} no se volverá a asignar.`)) await store.eliminarRegistro(r);
   }
 
   const conTransporte = regs.filter((r) => r.transporte).length;
@@ -48,18 +48,18 @@ export default function Panel({ store }: { store: Store }) {
   return (
     <section class="space-y-4">
       <div class="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {tarjeta('Registrados', regs.length)}
+        {tarjeta('Boletos entregados', regs.length)}
         {tarjeta('Piden transporte', conTransporte)}
         {tarjeta('Sin transporte', regs.length - conTransporte)}
-        {tarjeta('Números disponibles', Math.max(total - regs.length, 0))}
+        {tarjeta('Boletos por entregar', Math.max(total - regs.length, 0))}
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
-        <input class="min-w-48 flex-1 rounded border px-3 py-2" placeholder="Buscar nombre, empleado, teléfono o número" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
+        <input class="min-w-48 flex-1 rounded border px-3 py-2" placeholder="Buscar nombre, empleado, teléfono o boleto" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
         <label class="flex items-center gap-1"><input type="checkbox" checked={soloTransporte} onChange={(e) => setSoloTransporte((e.target as HTMLInputElement).checked)} /> Solo transporte</label>
         <select class="rounded border px-2 py-2" value={orden} onChange={(e) => setOrden((e.target as HTMLSelectElement).value as Orden)}>
           <option value="creado">Más recientes</option>
-          <option value="numero">Por número</option>
+          <option value="numero">Por boleto</option>
           <option value="nombre">Por nombre</option>
         </select>
         <button class="rounded bg-slate-800 px-3 py-2 text-white" onClick={descargar} disabled={!visibles.length}>Exportar CSV</button>
@@ -68,17 +68,17 @@ export default function Panel({ store }: { store: Store }) {
       <div class="overflow-x-auto rounded-xl bg-white shadow-sm ring-1 ring-slate-200">
         <table class="w-full text-left text-sm">
           <thead class="bg-slate-100 text-slate-600">
-            <tr>{['Núm.', 'Código', 'Nombre', 'Empleado', 'Teléfono', 'Transporte', 'Hora', ''].map((h) => <th class="px-3 py-2">{h}</th>)}</tr>
+            <tr>{['Boleto', 'Nombre', 'Empleado', 'Teléfono', 'Transporte', 'Código de verificación', 'Hora', ''].map((h) => <th class="px-3 py-2">{h}</th>)}</tr>
           </thead>
           <tbody>
             {visibles.map((r) => (
               <tr key={r.empleado} class="border-t">
-                <td class="px-3 py-2 font-bold">{r.numero}</td>
-                <td class="px-3 py-2 font-mono">{r.codigo}</td>
+                <td class="px-3 py-2 text-lg font-extrabold">{r.numero}</td>
                 <td class="px-3 py-2">{r.nombre}</td>
                 <td class="px-3 py-2">{r.empleado}</td>
                 <td class="px-3 py-2">{r.telefono}</td>
                 <td class="px-3 py-2">{r.transporte ? 'Sí' : 'No'}</td>
+                <td class="px-3 py-2 font-mono text-slate-500">{r.codigo}</td>
                 <td class="px-3 py-2 whitespace-nowrap">{new Date(r.creado).toLocaleTimeString('es-MX')}</td>
                 <td class="px-3 py-2"><button class="text-red-600 hover:underline" onClick={() => borrar(r)}>Eliminar</button></td>
               </tr>

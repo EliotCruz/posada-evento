@@ -7,7 +7,7 @@ function celda(v: string | number): string {
 }
 
 export function registrosACsv(rs: Registro[]): string {
-  const filas = [['Numero sorteo', 'Codigo', 'Nombre', 'No. empleado', 'Telefono', 'Transporte', 'Registrado']];
+  const filas = [['Boleto', 'Codigo de verificacion', 'Nombre', 'No. empleado', 'Telefono', 'Transporte', 'Registrado']];
   for (const r of rs) {
     filas.push([
       String(r.numero), r.codigo, r.nombre, r.empleado, r.telefono,

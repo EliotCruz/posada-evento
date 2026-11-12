@@ -7,6 +7,8 @@ const K_REG = 'posada:registros';
 const K_GAN = 'posada:ganadores';
 const K_AUTH = 'posada:admin';
 const K_CNT = 'posada:contador';
+const oyentesAuth = new Set<(a: boolean) => void>();
+const avisarAuth = () => oyentesAuth.forEach((f) => f(localStorage.getItem(K_AUTH) === '1'));
 
 function leer<T>(k: string): T[] {
   try { return JSON.parse(localStorage.getItem(k) ?? '[]'); } catch { return []; }
@@ -45,9 +47,9 @@ export function crearLocalStore(total = 500): Store {
     },
     async login(_email, password) {
       if (password !== 'demo') throw new Error('En modo demo la contraseña es "demo".');
-      localStorage.setItem(K_AUTH, '1');
+      localStorage.setItem(K_AUTH, '1'); avisarAuth();
     },
-    async logout() { localStorage.removeItem(K_AUTH); },
-    onAuth(cb) { cb(localStorage.getItem(K_AUTH) === '1'); return () => {}; },
+    async logout() { localStorage.removeItem(K_AUTH); avisarAuth(); },
+    onAuth(cb) { cb(localStorage.getItem(K_AUTH) === '1'); oyentesAuth.add(cb); return () => { oyentesAuth.delete(cb); }; },
   };
 }
