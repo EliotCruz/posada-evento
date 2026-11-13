@@ -73,11 +73,14 @@ export default function RegistroForm() {
           </div>
           <div class="p-6">
             <p class="text-lg font-semibold">{listo.nombre}</p>
-            <p class="mt-5 text-sm uppercase tracking-wide text-slate-500">Tu boleto de participación</p>
+            <p class="mt-5 text-sm uppercase tracking-wide text-slate-500">Tu número de sorteo</p>
             <p class="mx-auto mt-1 inline-block rounded-xl bg-brand-600 px-8 py-2 text-7xl font-extrabold text-brand-300">{listo.numero}</p>
             <p class="mt-5 text-sm uppercase tracking-wide text-slate-500">Código de verificación</p>
             <p class="font-mono text-3xl font-bold tracking-widest">{listo.codigo}</p>
-            <p class="mt-5 text-sm text-slate-500">Guarda o toma captura de esta pantalla. Si ganas, te pediremos tu código.</p>
+            <p class="mt-5 rounded-lg bg-brand-50 px-3 py-2 text-sm font-semibold text-brand-600 ring-1 ring-brand-200">
+              Tu número de sorteo y acceso es #{listo.numero} y será usado para el registro y el sorteo.
+            </p>
+            <p class="mt-3 text-sm text-slate-500">Guarda o toma captura de esta pantalla. Si ganas, te pediremos tu código.</p>
             <button type="button" onClick={otro} class="mt-6 w-full rounded-lg border border-brand-600 py-3 font-semibold text-brand-600">Registrar a otro colaborador</button>
           </div>
         </div>
@@ -101,7 +104,11 @@ export default function RegistroForm() {
         <span class="block text-sm" aria-live="polite">
           {busq.estado === 'buscando' && <span class="mt-1 block text-slate-500">Buscando…</span>}
           {busq.estado === 'ok' && <span class="mt-1 block font-semibold text-brand-500">✓ {busq.nombre}</span>}
-          {busq.estado === 'no' && <span class="mt-1 block text-red-600">No encontramos ese número en la lista de invitados. Revísalo o pide ayuda al organizador.</span>}
+          {busq.estado === 'no' && (
+            <span role="alert" class="mt-2 block rounded-lg border border-red-300 bg-red-50 px-3 py-2 font-medium text-red-800">
+              ⚠ No encontramos tu número de empleado en la lista de invitados. Verifica que esté bien escrito o acércate con el organizador del evento.
+            </span>
+          )}
           {busq.estado === 'red' && <span class="mt-1 block text-red-600">No pudimos consultar la lista. Revisa tu conexión.</span>}
           {err.empleado && busq.estado !== 'no' && <span class="mt-1 block text-red-600">{err.empleado}</span>}
         </span>
