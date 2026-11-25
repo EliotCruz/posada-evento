@@ -6,7 +6,7 @@ import {
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
 import { firebaseConfig } from './firebase';
 import { generarCodigo } from './pool';
-import { RegistroError, type Ganador, type Registro, type Store } from './types';
+import { RegistroError, type Boleto, type ConsultaBoleto, type Ganador, type Registro, type Store } from './types';
 
 const MAX_INTENTOS = 8; // la transacción del contador se reintenta cuando varias personas se registran a la vez
 const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -31,6 +31,18 @@ export function crearFirestoreStore(): Store {
       }
     },
 
+    async verBoleto(empleado): Promise<ConsultaBoleto> {
+      try {
+        const b = await getDoc(doc(db, 'boletos', empleado));
+        if (b.exists()) return { estado: 'ok', boleto: b.data() as Boleto };
+        const p = await getDoc(doc(db, 'padron', empleado));
+        return p.exists() ? { estado: 'sin-registro', nombre: p.data().nombre as string } : { estado: 'no-existe' };
+      } catch (e) {
+        if ((e as { code?: string }).code === 'permission-denied') return { estado: 'no-existe' };
+        throw new RegistroError('red');
+      }
+    },
+
     /** Número de sorteo consecutivo (1, 2, 3…): se toma del contador y se crea el registro en la misma transacción. */
     async registrar(input) {
       for (let intento = 1; ; intento++) {
@@ -41,6 +53,8 @@ export function crearFirestoreStore(): Store {
             const registro = { ...input, numero: n, codigo: generarCodigo() };
             tx.set(cref, { ultimo: n });
             tx.set(doc(db, 'registros', input.empleado), { ...registro, creado: serverTimestamp() });
+            // Copia pública sin teléfono, para la consulta "Ver boleto".
+            tx.set(doc(db, 'boletos', input.empleado), { nombre: registro.nombre, numero: n, codigo: registro.codigo, transporte: registro.transporte });
             return { ...registro, creado: Date.now() } as Registro;
           });
         } catch (e) {
@@ -70,7 +84,7 @@ export function crearFirestoreStore(): Store {
     totalNumeros: async () => (await getCountFromServer(collection(db, 'padron'))).data().count,
 
     async eliminarRegistro(r) {
-      await deleteDoc(doc(db, 'registros', r.empleado)); // el número queda sin usar: la numeración no se reutiliza
+      await Promise.all([deleteDoc(doc(db, 'registros', r.empleado)), deleteDoc(doc(db, 'boletos', r.empleado))]); // el número queda sin usar: la numeración no se reutiliza
     },
     async marcarGanador(r) {
       await setDoc(doc(db, 'ganadores', String(r.numero)), {

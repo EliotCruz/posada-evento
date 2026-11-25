@@ -1,0 +1,9 @@
+---
+import Base from '../layouts/Base.astro';
+import BoletoConsulta from '../components/BoletoConsulta';
+---
+<Base title="Ver boleto" fondo>
+  <div class="w-full max-w-md md:landscape:my-8 md:landscape:rounded-3xl md:landscape:bg-white/75 md:landscape:shadow-xl md:landscape:backdrop-blur-sm">
+    <BoletoConsulta client:load base={import.meta.env.BASE_URL} />
+  </div>
+</Base>

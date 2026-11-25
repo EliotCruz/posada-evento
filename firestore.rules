@@ -20,6 +20,19 @@ service cloud.firestore {
       allow list, write: if esAdmin();
     }
 
+    // Boleto público (sin teléfono): se escribe junto con el registro y se consulta por número de empleado (get), nunca listar.
+    match /boletos/{emp} {
+      allow get: if true;
+      allow list: if esAdmin();
+      allow create: if existsAfter(/databases/$(database)/documents/registros/$(emp))
+        && request.resource.data.keys().hasOnly(['nombre','numero','codigo','transporte'])
+        && request.resource.data.nombre == getAfter(/databases/$(database)/documents/registros/$(emp)).data.nombre
+        && request.resource.data.numero == getAfter(/databases/$(database)/documents/registros/$(emp)).data.numero
+        && request.resource.data.codigo == getAfter(/databases/$(database)/documents/registros/$(emp)).data.codigo
+        && request.resource.data.transporte == getAfter(/databases/$(database)/documents/registros/$(emp)).data.transporte;
+      allow write: if esAdmin();
+    }
+
     // Registros: el público solo CREA (una vez por empleado) y no puede leer ni listar.
     match /registros/{emp} {
       allow create: if emp.matches('^[A-Z0-9-]{1,20}$')

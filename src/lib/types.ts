@@ -16,6 +16,19 @@ export interface Ganador {
   fecha: number;
 }
 
+/** Lo único que se muestra públicamente al consultar un boleto (sin teléfono). */
+export interface Boleto {
+  nombre: string;
+  numero: number;
+  codigo: string;
+  transporte: boolean;
+}
+
+export type ConsultaBoleto =
+  | { estado: 'ok'; boleto: Boleto }
+  | { estado: 'sin-registro'; nombre: string }   // está en el padrón pero aún no se registra
+  | { estado: 'no-existe' };                      // no está en el padrón
+
 export type RegistroInput = Pick<Registro, 'nombre' | 'telefono' | 'empleado' | 'transporte'>;
 
 export type CodigoError = 'duplicado' | 'invalido' | 'red';
@@ -31,6 +44,8 @@ export interface Store {
   modo: 'demo' | 'firebase';
   /** Nombre del colaborador según el padrón, o null si el número no está en la lista. */
   buscarEmpleado(empleado: string): Promise<string | null>;
+  /** Consulta pública del boleto por número de empleado. */
+  verBoleto(empleado: string): Promise<ConsultaBoleto>;
   registrar(input: RegistroInput): Promise<Registro>;
   suscribirRegistros(cb: (r: Registro[]) => void): Unsub;
   suscribirGanadores(cb: (g: Ganador[]) => void): Unsub;

@@ -26,6 +26,11 @@ export function crearLocalStore(total = 500): Store {
   return {
     modo: 'demo',
     async buscarEmpleado(empleado) { return /^[A-Z0-9-]{1,20}$/.test(empleado) ? `Colaborador ${empleado}` : null; },
+    async verBoleto(empleado) {
+      const r = leer<Registro>(K_REG).find((x) => x.empleado === empleado);
+      if (r) return { estado: 'ok', boleto: { nombre: r.nombre, numero: r.numero, codigo: r.codigo, transporte: r.transporte } };
+      return /^[A-Z0-9-]{1,20}$/.test(empleado) ? { estado: 'sin-registro', nombre: `Colaborador ${empleado}` } : { estado: 'no-existe' };
+    },
     async registrar(input) {
       const regs = leer<Registro>(K_REG);
       if (regs.some((r) => r.empleado === input.empleado)) throw new RegistroError('duplicado');

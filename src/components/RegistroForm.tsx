@@ -138,6 +138,9 @@ export default function RegistroForm() {
       <button disabled={enviando || busq.estado !== 'ok'} class="w-full rounded-lg bg-brand-600 py-3 text-lg font-semibold text-brand-300 disabled:bg-slate-300 disabled:text-slate-600">
         {enviando ? 'Guardando…' : 'Registrarme'}
       </button>
+      <p class="text-center text-sm">
+        ¿Ya te registraste? <a class="font-semibold underline" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/boleto/`}>Ver mi boleto</a>
+      </p>
       <p class="text-xs text-slate-500">
         Aviso de privacidad: tus datos se usan solo para el sorteo y la logística de transporte de este evento y se eliminarán al terminar.
       </p>
