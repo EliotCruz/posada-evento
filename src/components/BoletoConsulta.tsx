@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { getStore } from '../lib/store';
 import { normalizarEmpleado } from '../lib/validacion';
 import type { ConsultaBoleto } from '../lib/types';
+import { REGISTRO_ABIERTO } from '../lib/config';
 
 export default function BoletoConsulta({ base }: { base: string }) {
   const b = base.replace(/\/$/, '');
@@ -53,8 +54,14 @@ export default function BoletoConsulta({ base }: { base: string }) {
         {res?.estado === 'sin-registro' && (
           <div class="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-amber-900">
             <p class="font-semibold">{res.nombre}</p>
-            <p class="mt-1 text-sm">Aún no te has registrado, por eso todavía no tienes boleto.</p>
-            <a href={`${b}/registro/`} class="mt-3 block rounded-lg bg-brand-600 py-2 text-center font-semibold text-brand-300">Registrarme ahora</a>
+            {REGISTRO_ABIERTO ? (
+              <>
+                <p class="mt-1 text-sm">Aún no te has registrado, por eso todavía no tienes boleto.</p>
+                <a href={`${b}/registro/`} class="mt-3 block rounded-lg bg-brand-600 py-2 text-center font-semibold text-brand-300">Registrarme ahora</a>
+              </>
+            ) : (
+              <p class="mt-1 text-sm">No tienes un registro y el registro ya está cerrado. Acércate con el organizador del evento.</p>
+            )}
           </div>
         )}
 

@@ -6,10 +6,16 @@ service cloud.firestore {
         exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
+    // Interruptor del registro público (ver también src/lib/config.ts). El admin no se ve afectado.
+    function registroAbierto() {
+      return false;
+    }
+
     // Contador del número de sorteo consecutivo. El público solo puede sumarle exactamente 1 (al registrarse).
     match /meta/contador {
       allow read: if true;
-      allow update: if request.resource.data.keys().hasOnly(['ultimo'])
+      allow update: if registroAbierto()
+                    && request.resource.data.keys().hasOnly(['ultimo'])
                     && request.resource.data.ultimo == resource.data.ultimo + 1;
       allow write: if esAdmin();
     }
@@ -35,7 +41,8 @@ service cloud.firestore {
 
     // Registros: el público solo CREA (una vez por empleado) y no puede leer ni listar.
     match /registros/{emp} {
-      allow create: if emp.matches('^[A-Z0-9-]{1,20}$')
+      allow create: if registroAbierto()
+        && emp.matches('^[A-Z0-9-]{1,20}$')
         && request.resource.data.keys().hasOnly(['nombre','telefono','empleado','transporte','numero','codigo','creado'])
         && request.resource.data.empleado == emp
         && exists(/databases/$(database)/documents/padron/$(emp))

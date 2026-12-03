@@ -1,9 +1,27 @@
 ---
 import Base from '../layouts/Base.astro';
 import RegistroForm from '../components/RegistroForm';
+import { REGISTRO_ABIERTO } from '../lib/config';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
-<Base title="Registro Posada" fondo>
+<Base title={REGISTRO_ABIERTO ? 'Registro Posada' : 'Registro cerrado'} fondo>
   <div class="w-full max-w-md md:landscape:my-8 md:landscape:rounded-3xl md:landscape:bg-white/75 md:landscape:shadow-xl md:landscape:backdrop-blur-sm">
-    <RegistroForm client:load />
+    {REGISTRO_ABIERTO ? (
+      <RegistroForm client:load />
+    ) : (
+      <section class="mx-auto max-w-md p-6 text-center">
+        <img src={`${base}/logos/borgwarner-negro.png`} alt="BorgWarner" width="1902" height="161" class="mx-auto mb-5 h-5 w-auto" />
+        <div class="overflow-hidden rounded-2xl bg-white shadow-lg ring-1 ring-slate-200">
+          <div class="bg-brand-600 px-6 py-4">
+            <h1 class="text-xl font-bold uppercase tracking-widest text-brand-300">Registro cerrado</h1>
+          </div>
+          <div class="space-y-4 p-6">
+            <p class="text-slate-700">El registro para la Posada 2026 ya terminó. ¡Gracias por participar!</p>
+            <p class="text-sm text-slate-600">Si ya te registraste, consulta tu boleto de acceso.</p>
+            <a href={`${base}/boleto/`} class="block rounded-lg bg-brand-600 py-3 text-lg font-semibold text-brand-300">Ver mi boleto</a>
+          </div>
+        </div>
+      </section>
+    )}
   </div>
 </Base>

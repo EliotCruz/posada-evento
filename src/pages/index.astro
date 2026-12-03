@@ -1,9 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
+import { REGISTRO_ABIERTO } from '../lib/config';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const opciones = [
   { href: `${base}/qr/`, icono: '📱', titulo: 'Código QR', texto: 'Imágenes descargables (tótem, pantallas) con el QR del registro.' },
-  { href: `${base}/registro/`, icono: '📝', titulo: 'Formulario', texto: 'Registro del colaborador para obtener su número de sorteo.' },
+  { href: `${base}/registro/`, icono: '📝', titulo: REGISTRO_ABIERTO ? 'Formulario' : 'Registro cerrado', texto: REGISTRO_ABIERTO ? 'Registro del colaborador para obtener su número de sorteo.' : 'El registro ya terminó.' },
   { href: `${base}/boleto/`, icono: '🎟️', titulo: 'Ver boleto', texto: 'Consulta tu número de sorteo con tu número de empleado.' },
   { href: `${base}/admin/`, icono: '🔒', titulo: 'Panel admin', texto: 'Registros y sorteo. Requiere usuario y contraseña.' },
 ];
