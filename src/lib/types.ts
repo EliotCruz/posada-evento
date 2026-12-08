@@ -29,6 +29,8 @@ export type ConsultaBoleto =
   | { estado: 'sin-registro'; nombre: string }   // está en el padrón pero aún no se registra
   | { estado: 'no-existe' };                      // no está en el padrón
 
+export interface Colaborador { empleado: string; nombre: string }
+
 export type RegistroInput = Pick<Registro, 'nombre' | 'telefono' | 'empleado' | 'transporte'>;
 
 export type CodigoError = 'duplicado' | 'invalido' | 'red';
@@ -50,6 +52,11 @@ export interface Store {
   suscribirRegistros(cb: (r: Registro[]) => void): Unsub;
   suscribirGanadores(cb: (g: Ganador[]) => void): Unsub;
   totalNumeros(): Promise<number>;
+  /** Padrón completo (solo admin). */
+  listarPadron(): Promise<Colaborador[]>;
+  /** Entrega de fotos: mapa número de empleado -> momento de entrega (epoch ms). */
+  suscribirFotos(cb: (f: Record<string, number>) => void): Unsub;
+  marcarFoto(empleado: string, entregada: boolean): Promise<void>;
   eliminarRegistro(r: Registro): Promise<void>;
   marcarGanador(r: Registro): Promise<void>;
   login(email: string, password: string): Promise<void>;

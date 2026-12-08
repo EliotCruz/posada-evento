@@ -3,11 +3,12 @@ import { getStore } from '../../lib/store';
 import type { Store } from '../../lib/types';
 import Panel from './Panel';
 import Sorteo from './Sorteo';
+import Fotos from './Fotos';
 
 /** Interruptor del sorteo: en false el botón queda deshabilitado y la pantalla del sorteo no se puede usar. */
 const SORTEO_HABILITADO = false;
 
-interface Props { vista: 'panel' | 'sorteo'; base: string }
+interface Props { vista: 'panel' | 'sorteo' | 'fotos'; base: string }
 
 export default function AdminApp({ vista, base }: Props) {
   const [store, setStore] = useState<Store | null>(null);
@@ -55,6 +56,7 @@ export default function AdminApp({ vista, base }: Props) {
       <nav class="mb-4 flex flex-wrap items-center gap-2">
         <a href={`${base.replace(/\/$/, '')}/`} class="rounded bg-white px-3 py-1.5 ring-1 ring-slate-300">← Menú</a>
         {link('/', 'Registros', vista === 'panel')}
+        {link('/fotos/', 'Fotos', vista === 'fotos')}
         {SORTEO_HABILITADO
           ? link('/sorteo/', 'Sorteo', vista === 'sorteo')
           : <button type="button" disabled title="El sorteo está deshabilitado" class="cursor-not-allowed rounded bg-slate-200 px-3 py-1.5 text-slate-500 line-through">Sorteo</button>}
@@ -62,6 +64,7 @@ export default function AdminApp({ vista, base }: Props) {
         <button class="ml-auto rounded px-3 py-1.5 ring-1 ring-slate-300" onClick={() => store.logout()}>Salir</button>
       </nav>
       {vista === 'panel' ? <Panel store={store} />
+        : vista === 'fotos' ? <Fotos store={store} />
         : SORTEO_HABILITADO ? <Sorteo store={store} />
         : <p class="rounded-xl bg-white p-6 text-center text-slate-600 shadow-sm ring-1 ring-slate-200">El sorteo está deshabilitado en este panel. <a class="font-semibold underline" href={`${b}/admin/`}>Volver a registros</a></p>}
     </div>

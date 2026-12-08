@@ -1,6 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import {
-  getFirestore, doc, getDoc, setDoc, deleteDoc, runTransaction, collection, getCountFromServer,
+  getFirestore, doc, getDoc, getDocs, setDoc, deleteDoc, runTransaction, collection, getCountFromServer,
   onSnapshot, query, orderBy, serverTimestamp, type Timestamp,
 } from 'firebase/firestore';
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
@@ -82,6 +82,18 @@ export function crearFirestoreStore(): Store {
       );
     },
     totalNumeros: async () => (await getCountFromServer(collection(db, 'padron'))).data().count,
+
+    async listarPadron() {
+      const s = await getDocs(collection(db, 'padron'));
+      return s.docs.map((d) => ({ empleado: d.id, nombre: d.data().nombre as string }));
+    },
+    suscribirFotos(cb) {
+      return onSnapshot(collection(db, 'fotos'), (s) => cb(Object.fromEntries(s.docs.map((d) => [d.id, aMs(d.data().fecha)]))));
+    },
+    async marcarFoto(empleado, entregada) {
+      const ref = doc(db, 'fotos', empleado);
+      await (entregada ? setDoc(ref, { fecha: serverTimestamp() }) : deleteDoc(ref));
+    },
 
     async eliminarRegistro(r) {
       await Promise.all([deleteDoc(doc(db, 'registros', r.empleado)), deleteDoc(doc(db, 'boletos', r.empleado))]); // el número queda sin usar: la numeración no se reutiliza

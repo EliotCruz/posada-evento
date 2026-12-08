@@ -7,6 +7,8 @@ const K_REG = 'posada:registros';
 const K_GAN = 'posada:ganadores';
 const K_AUTH = 'posada:admin';
 const K_CNT = 'posada:contador';
+const K_FOT = 'posada:fotos';
+const leerFotos = (): Record<string, number> => { try { return JSON.parse(localStorage.getItem(K_FOT) ?? '{}'); } catch { return {}; } };
 const oyentesAuth = new Set<(a: boolean) => void>();
 const avisarAuth = () => oyentesAuth.forEach((f) => f(localStorage.getItem(K_AUTH) === '1'));
 
@@ -30,6 +32,23 @@ export function crearLocalStore(total = 500): Store {
       const r = leer<Registro>(K_REG).find((x) => x.empleado === empleado);
       if (r) return { estado: 'ok', boleto: { nombre: r.nombre, numero: r.numero, codigo: r.codigo, transporte: r.transporte } };
       return /^[A-Z0-9-]{1,20}$/.test(empleado) ? { estado: 'sin-registro', nombre: `Colaborador ${empleado}` } : { estado: 'no-existe' };
+    },
+    async listarPadron() {
+      return [
+        { empleado: '1001', nombre: 'Ana López Ruiz' }, { empleado: '1002', nombre: 'Luis Pérez Soto' },
+        { empleado: '1003', nombre: 'María Gómez Díaz' }, ...leer<Registro>(K_REG).map((r) => ({ empleado: r.empleado, nombre: r.nombre })),
+      ];
+    },
+    suscribirFotos(cb) {
+      const emitir = () => cb(leerFotos());
+      emitir();
+      const id = setInterval(emitir, 500);
+      return () => clearInterval(id);
+    },
+    async marcarFoto(empleado, entregada) {
+      const f = leerFotos();
+      if (entregada) f[empleado] = Date.now(); else delete f[empleado];
+      localStorage.setItem(K_FOT, JSON.stringify(f));
     },
     async registrar(input) {
       const regs = leer<Registro>(K_REG);

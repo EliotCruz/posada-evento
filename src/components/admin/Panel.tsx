@@ -51,7 +51,7 @@ export default function Panel({ store }: { store: Store }) {
         {tarjeta('Boletos entregados', regs.length)}
         {tarjeta('Piden transporte', conTransporte)}
         {tarjeta('Sin transporte', regs.length - conTransporte)}
-        {tarjeta('Boletos por entregar', Math.max(total - regs.length, 0))}
+        {tarjeta('Sin registrarse', Math.max(total - regs.length, 0))}
       </div>
 
       <div class="flex flex-wrap items-center gap-2">

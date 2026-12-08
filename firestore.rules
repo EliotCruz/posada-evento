@@ -58,6 +58,11 @@ service cloud.firestore {
       allow read, update, delete: if esAdmin();
     }
 
+    // Entrega de fotos: solo administradores.
+    match /fotos/{emp} {
+      allow read, write: if esAdmin();
+    }
+
     match /ganadores/{n} {
       allow read, write: if esAdmin();
     }
