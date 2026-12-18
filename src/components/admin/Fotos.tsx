@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
-import type { Colaborador, Store } from '../../lib/types';
+import type { Colaborador, Registro, Store } from '../../lib/types';
+import { fotosACsv } from '../../lib/csv';
 
 type Filtro = 'pendientes' | 'entregadas' | 'todos';
 const MAX_FILAS = 100;
@@ -9,6 +10,7 @@ const plano = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerC
 export default function Fotos({ store }: { store: Store }) {
   const [lista, setLista] = useState<Colaborador[] | null>(null);
   const [entregadas, setEntregadas] = useState<Record<string, number>>({});
+  const [registros, setRegistros] = useState<Registro[]>([]);
   const [q, setQ] = useState('');
   const [filtro, setFiltro] = useState<Filtro>('todos');
   const [error, setError] = useState('');
@@ -17,7 +19,9 @@ export default function Fotos({ store }: { store: Store }) {
     store.listarPadron()
       .then((l) => setLista([...l].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))))
       .catch(() => setError('No se pudo cargar la lista de colaboradores. Revisa tu conexión y recarga.'));
-    return store.suscribirFotos(setEntregadas);
+    const a = store.suscribirFotos(setEntregadas);
+    const b = store.suscribirRegistros(setRegistros);
+    return () => { a(); b(); };
   }, [store]);
 
   const visibles = useMemo(() => {
@@ -47,6 +51,16 @@ export default function Fotos({ store }: { store: Store }) {
     }
   }
 
+  function descargar() {
+    const porEmpleado = new Map(registros.map((r) => [r.empleado, r]));
+    const blob = new Blob([fotosACsv(lista ?? [], porEmpleado, entregadas)], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `registros-y-fotos-posada-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
   const total = lista?.length ?? 0;
   const hechas = (lista ?? []).filter((c) => c.empleado in entregadas).length;
   const boton = (f: Filtro, t: string) => (
@@ -68,6 +82,8 @@ export default function Fotos({ store }: { store: Store }) {
         {boton('todos', 'Todos')}
         {boton('pendientes', 'Pendientes')}
         {boton('entregadas', 'Entregadas')}
+        <button type="button" onClick={descargar} disabled={!lista}
+          class="ml-auto rounded bg-slate-800 px-3 py-1.5 text-white disabled:opacity-50">⬇ Descargar CSV</button>
       </div>
 
       {error && <p role="alert" class="rounded bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}

@@ -67,3 +67,20 @@ describe('localStore (modo demo)', () => {
     expect(rs.map((r) => r.numero)).toEqual(Array.from({ length: 500 }, (_, i) => i + 1));
   });
 });
+
+describe('fotosACsv', () => {
+  it('une padrón, registro y entrega de fotos (una fila por colaborador)', async () => {
+    const { fotosACsv } = await import('../src/lib/csv');
+    const reg = { empleado: '1', nombre: 'Ana López', telefono: '4771234567', transporte: true, numero: 7, codigo: 'AAA-111', creado: 0 };
+    const csv = fotosACsv(
+      [{ empleado: '1', nombre: 'Ana López' }, { empleado: '2', nombre: '=Peligro' }],
+      new Map([['1', reg]]),
+      { '1': 0 },
+    );
+    const filas = csv.replace('\ufeff', '').split('\r\n');
+    expect(filas).toHaveLength(3);
+    expect(filas[0]).toContain('Foto entregada');
+    expect(filas[1]).toMatch(/^1,Ana López,Si,7,AAA-111,4771234567,Si,.*,Si,/);
+    expect(filas[2]).toMatch(/^2,'=Peligro,No,,,,,,No,$/);
+  });
+});

@@ -1,4 +1,4 @@
-import type { Registro } from './types';
+import type { Colaborador, Registro } from './types';
 
 function celda(v: string | number): string {
   let s = String(v);
@@ -15,4 +15,24 @@ export function registrosACsv(rs: Registro[]): string {
     ]);
   }
   return '﻿' + filas.map((f) => f.map(celda).join(',')).join('\r\n');
+}
+
+const fecha = (ms: number) => new Date(ms).toLocaleString('es-MX');
+
+/**
+ * Un renglón por colaborador del padrón: sus datos de registro (si se registró) y el estado de la entrega de fotos.
+ * `registros` va por número de empleado; `fotos` es número de empleado -> momento de entrega (epoch ms).
+ */
+export function fotosACsv(colaboradores: Colaborador[], registros: Map<string, Registro>, fotos: Record<string, number>): string {
+  const filas = [['No. empleado', 'Nombre', 'Registrado', 'Boleto', 'Codigo de verificacion', 'Telefono', 'Transporte', 'Fecha de registro', 'Foto entregada', 'Fecha de entrega']];
+  for (const c of colaboradores) {
+    const r = registros.get(c.empleado);
+    const f = fotos[c.empleado];
+    filas.push([
+      c.empleado, c.nombre,
+      r ? 'Si' : 'No', r ? String(r.numero) : '', r?.codigo ?? '', r?.telefono ?? '', r ? (r.transporte ? 'Si' : 'No') : '', r ? fecha(r.creado) : '',
+      f !== undefined ? 'Si' : 'No', f !== undefined ? fecha(f) : '',
+    ]);
+  }
+  return '\ufeff' + filas.map((x) => x.map(celda).join(',')).join('\r\n');
 }
